@@ -13,6 +13,9 @@
     { key: "grpc", href: "respondo-grpc.html", title: "respondo-grpc", color: "var(--grpc)" }
   ];
   var current = document.body.dataset.page, repo = document.body.dataset.repo;
+  /* each gem page takes its own accent colour (see "per-gem accent" in styles.css) */
+  var GEM = { respondo: "json", graphql: "gql", grpc: "grpc" }[current];
+  if (GEM) document.documentElement.dataset.gem = GEM;
 
   /* ---------- clean URLs: /respondo instead of /respondo.html (live site only) ----------
      GitHub Pages serves respondo.html at /respondo too. On localhost, plain file servers and file://
