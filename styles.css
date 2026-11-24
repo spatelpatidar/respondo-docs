@@ -31,7 +31,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);border:
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:8px 12px;z-index:100}
 
 /* header */
-.header{position:sticky;top:12px;z-index:50;width:min(1120px,calc(100% - 24px));height:var(--bar-h);margin:12px auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 10px 0 16px;border-radius:999px;background:var(--surface);transition:background-color .5s ease;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.header{position:sticky;top:12px;z-index:50;width:min(1120px,calc(100% - 24px));height:var(--bar-h);margin:12px auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 10px 0 16px;border-radius:999px;background:var(--surface);transition:background-color .5s ease,box-shadow .35s ease;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.08)}
 /* glass is switched on after first paint: backdrop-filter can sample a white canvas on a fresh page load in Chrome */
 .header.glass{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.35)}
 :root[data-theme=dark] .header.glass{box-shadow:0 8px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -66,7 +66,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);border:
 .toc a:hover{color:var(--text);text-decoration:none}
 .toc a.active{color:var(--accent);border-left-color:var(--accent)}
 main{padding:36px clamp(20px,4vw,56px) 80px;min-width:0}
-.page{display:none;max-width:780px}.page.active{display:block;animation:fade .25s}
+.page{display:none;max-width:780px}.page.active{display:block;animation:pageIn .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .lede{font-size:1.15rem;color:var(--muted);margin:.4rem 0 1.4rem}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0 1.5rem}
@@ -77,7 +77,7 @@ main{padding:36px clamp(20px,4vw,56px) 80px;min-width:0}
 /* cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:1.4rem 0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;color:var(--text);display:block;border-top:3px solid var(--c,var(--accent))}
-a.card:hover{text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px);transition:.15s}
+a.card:hover{text-decoration:none}
 .card h3{margin:0 0 .3rem;font-size:1.05rem}.card p{margin:.3rem 0;color:var(--muted);font-size:.92rem}
 .card code{font-size:.78rem}
 
@@ -216,3 +216,158 @@ h2:hover .anchor,h3:hover .anchor,.anchor:focus-visible{opacity:1}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme=dark] .btn.primary{color:#1a1208}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#1a1208}}
+
+/* ===== motion v2 =====
+   Everything below is animation only. Layout, colours and content are unchanged above this line.
+   The reduced-motion block at the end of this section switches all of it off. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.2,.8,.2,1)}
+html{scroll-behavior:smooth}
+body{background:transparent}   /* html already paints --bg; this lets the ambient glows show through */
+
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+@keyframes popBadge{from{opacity:0;transform:scale(.6) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes chipIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes resIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}60%{box-shadow:0 0 0 6px transparent}}
+@keyframes btnPop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+@keyframes ripple{from{transform:scale(0);opacity:.5}to{transform:scale(1);opacity:0}}
+@keyframes themeSpin{from{transform:rotate(180deg) scale(.6)}to{transform:none}}
+@keyframes codeSweep{0%{opacity:1;left:-60%}100%{opacity:1;left:130%}}
+@keyframes logoDraw{0%{stroke-dashoffset:1;opacity:0}12%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(15deg)}}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,90px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-110px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-90px,70px) scale(1.15)}}
+@keyframes nfShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* scroll progress bar + ambient glows (both created by shell.js) */
+#progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;transform-origin:0 50%;transform:scaleX(0);pointer-events:none;
+  background:linear-gradient(90deg,var(--json),var(--gql),var(--grpc));box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.18;will-change:transform}
+.orbs i:nth-child(1){width:460px;height:460px;top:-140px;left:-120px;background:var(--json);animation:drift1 24s ease-in-out infinite}
+.orbs i:nth-child(2){width:400px;height:400px;bottom:-120px;right:-100px;background:var(--grpc);animation:drift2 28s ease-in-out infinite}
+.orbs i:nth-child(3){width:340px;height:340px;top:38%;left:46%;background:var(--gql);opacity:.11;animation:drift3 32s ease-in-out infinite}
+:root[data-theme=dark] .orbs i{opacity:.14}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .orbs i{opacity:.14}}
+
+/* header: lifts when you scroll, logo draws itself on the first visit of a session */
+.header.scrolled{box-shadow:0 14px 40px rgba(0,0,0,.14)}
+.header.glass.scrolled{box-shadow:0 14px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35)}
+:root[data-theme=dark] .header.glass.scrolled{box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .header.glass.scrolled{box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}}
+.header:not(.no-anim) .logo path{stroke-dasharray:1;stroke-dashoffset:1;animation:logoDraw .9s var(--ease-out) forwards}
+.header:not(.no-anim) .logo path:nth-child(2){animation-delay:.2s}
+.header:not(.no-anim) .logo path:nth-child(3){animation-delay:.4s}
+
+/* top navigation: one pill slides between links */
+.topnav{position:relative}
+.topnav a{position:relative;z-index:1}
+.topnav a:hover,.topnav a.active{background:none;box-shadow:none}
+.nav-pill{position:absolute;top:4px;bottom:4px;left:0;z-index:0;border-radius:999px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);opacity:0;pointer-events:none}
+.nav-pill.ready{transition:transform .4s var(--spring),width .4s var(--spring),opacity .2s ease}
+
+/* header buttons */
+.btn,.icon-btn,.search-btn,.code button,.tab-list button{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:color-mix(in srgb,var(--accent) 35%,transparent);animation:ripple .6s ease-out forwards}
+.btn.primary .ripple,.code button .ripple{background:rgba(255,255,255,.4)}
+.icon-btn svg{transition:transform .4s var(--spring)}
+.icon-btn:hover{color:var(--accent)}
+.icon-btn:hover svg{transform:scale(1.14)}
+#themeBtn:hover .theme-ico{transform:rotate(20deg) scale(1.14)}
+#themeBtn.spin .theme-ico{animation:themeSpin .6s var(--spring)}
+.search-btn:hover{border-color:var(--accent);color:var(--text)}
+.search-btn .ico{transition:transform .35s var(--spring)}
+.search-btn:hover .ico{transform:scale(1.2) rotate(-12deg)}
+.search-btn kbd{transition:border-color .2s,color .2s}
+.search-btn:hover kbd{border-color:var(--accent);color:var(--accent)}
+.menu-btn path{transform-origin:12px 12px;transition:transform .3s var(--ease-out),opacity .2s}
+body.nav-open .menu-btn .l1{transform:translateY(6px) rotate(45deg)}
+body.nav-open .menu-btn .l2{opacity:0}
+body.nav-open .menu-btn .l3{transform:translateY(-6px) rotate(-45deg)}
+body.nav-open .scrim{animation:fadeOnly .25s ease}
+@media (max-width:1023px){.sidebar{transition:transform .35s var(--ease-out)}}
+
+/* sidebar + "on this page" */
+html:not(.shell-seen) .sidebar>*{animation:sideIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0)*45ms + 200ms)}
+.sidebar a{position:relative}
+.sidebar a.active::after{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--accent);animation:barGrow .5s var(--spring) .3s both}
+.sidebar .dot{transition:transform .3s var(--spring)}
+.sidebar a:hover .dot{transform:scale(1.45)}
+.sidebar a.active .dot{animation:dotPulse 2.6s ease-in-out infinite}
+.toc a{transition:color .2s,border-color .25s,transform .25s var(--ease-out)}
+.toc a:hover{transform:translateX(2px)}
+.toc a.active{transform:translateX(3px)}
+
+/* page content */
+h2{position:relative}
+h2::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;border-radius:2px;background:linear-gradient(90deg,var(--json),var(--gql),var(--grpc));transition:width .9s var(--ease-out) .15s}
+h2.in::before,html:not(.js) h2::before{width:72px}
+html.leaving main{opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+.js .callout.reveal:not(.in){transform:translateX(-22px)}
+.js .tbl.reveal:not(.in){transform:translateY(18px) scale(.985)}
+.js .code.reveal:not(.in){transform:translateY(20px) scale(.985)}
+.badges.in .badge{animation:popBadge .5s var(--spring) backwards}
+.badges.in .badge:nth-child(2){animation-delay:.07s}.badges.in .badge:nth-child(3){animation-delay:.14s}.badges.in .badge:nth-child(4){animation-delay:.21s}
+.badges.in .badge:nth-child(5){animation-delay:.28s}.badges.in .badge:nth-child(6){animation-delay:.35s}.badges.in .badge:nth-child(n+7){animation-delay:.42s}
+
+/* links: underline slides in */
+article :is(p,li,td,.callout) a:not(.card):not(.btn),footer a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding-bottom:1px;transition:background-size .3s var(--ease-out),color .2s}
+article :is(p,li,td,.callout) a:not(.card):not(.btn):hover,footer a:hover{background-size:100% 1.5px;text-decoration:none}
+footer .star{display:inline-block;animation:twinkle 2.6s ease-in-out infinite}
+
+/* cards: spring lift, accent glow and a spotlight that follows the pointer */
+.card{position:relative;isolation:isolate}
+a.card{transition:transform .4s var(--spring),box-shadow .35s ease,border-color .3s ease}
+a.card:hover{transform:translateY(-5px);box-shadow:0 14px 34px color-mix(in srgb,var(--c,var(--accent)) 20%,transparent),0 4px 10px rgba(0,0,0,.06);
+  border-color:color-mix(in srgb,var(--c,var(--accent)) 45%,var(--border));border-top-color:var(--c,var(--accent))}
+a.card:active{transform:translateY(-2px) scale(.99)}
+a.card h3{transition:color .25s}
+a.card:hover h3{color:var(--c,var(--accent))}
+a.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c,var(--accent)) 16%,transparent),transparent 65%)}
+a.card:hover::before{opacity:1}
+
+/* tables, code, tabs, details */
+.tbl.in tr{animation:rowIn .5s var(--ease-out) both;animation-delay:calc(var(--r,0)*50ms + 120ms)}
+.tbl td{transition:background .2s}
+.tbl tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.code{transition:box-shadow .3s ease,border-color .3s ease}
+.code:hover{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.code::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;opacity:0;transform:skewX(-20deg);
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.09),transparent)}
+.code.in::after{animation:codeSweep 1.2s ease-out .3s 1 both}
+.code button.copied{background:#16a34a;color:#fff;animation:btnPop .45s var(--spring)}
+.chips code{transition:transform .25s var(--spring),border-color .2s,background .2s}
+.chips code:hover{transform:translateY(-3px) scale(1.06);border-color:var(--accent)}
+.chips.in code{animation:chipIn .4s var(--spring) backwards;animation-delay:calc(var(--i,0)*30ms + 100ms)}
+.tab-list{position:relative}
+.tab-ind{position:absolute;left:0;bottom:0;height:2px;width:0;border-radius:2px 2px 0 0;background:var(--accent);pointer-events:none}
+.tab-ind.ready{transition:transform .35s var(--spring),width .35s var(--spring)}
+.tab-list.has-ind button[aria-selected=true]{border-bottom-color:transparent}
+.tab-list button:not([aria-selected=true]):hover{color:var(--text)}
+summary{list-style:none;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .3s var(--spring),border-color .2s}
+summary:hover::before,details[open]>summary::before{border-color:var(--accent)}
+details[open]>summary::before{transform:rotate(45deg)}
+.pager a:first-child:hover{transform:translate(-4px,-2px)}
+.pager a:last-child:hover{transform:translate(4px,-2px)}
+.anchor.done{opacity:1;color:#16a34a;animation:btnPop .45s var(--spring)}
+
+/* search */
+.modal.open{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.modal input{transition:border-color .25s}
+.modal input:focus{border-bottom-color:var(--accent)}
+.results a{transition:background .15s,padding-left .2s var(--ease-out)}
+.results a:hover,.results a.sel{padding-left:24px}
+.results a.stag{animation:resIn .32s var(--ease-out) both;animation-delay:calc(var(--i,0)*35ms)}
+
+/* 404 */
+.nf-code{background-size:260% 100%;animation:nfFloat 4.5s ease-in-out infinite,nfShift 7s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){.orbs,#progress{display:none}}
+@media print{.orbs,#progress,.nav-pill,.tab-ind,.ripple{display:none!important}}
