@@ -369,5 +369,15 @@ details[open]>summary::before{transform:rotate(45deg)}
 /* 404 */
 .nf-code{background-size:260% 100%;animation:nfFloat 4.5s ease-in-out infinite,nfShift 7s ease-in-out infinite}
 
+/* per-gem accent: on a gem's own page every use of the accent takes that gem's colour
+   (respondo = orange, respondo-graphql = pink, respondo-grpc = teal). Overview, compare and 404 keep the default.
+   shell.js sets data-gem on <html>; --json/--gql/--grpc already switch with the theme. */
+:root[data-gem=json]{--accent:var(--json)}
+:root[data-gem=gql]{--accent:var(--gql)}
+:root[data-gem=grpc]{--accent:var(--grpc)}
+:root[data-gem]{--accent-soft:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+:root[data-gem] #progress,:root[data-gem] h2::before{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff))}
+:root[data-gem] .orbs i{background:var(--accent)}
+
 @media (prefers-reduced-motion:reduce){.orbs,#progress{display:none}}
 @media print{.orbs,#progress,.nav-pill,.tab-ind,.ripple{display:none!important}}
