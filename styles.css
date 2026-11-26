@@ -19,6 +19,9 @@ html[data-theme=dark]{color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ic-cur:#16171a;--ic-oth:#ffffff}}
 *{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--header-h) + 20px)}
+/* no vertical scrollbars (page, sidebar, "on this page", search results); scrolling itself still works. Code blocks and tables keep their horizontal bar. */
+html,.sidebar,.toc,.results{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,.sidebar::-webkit-scrollbar,.toc::-webkit-scrollbar,.results::-webkit-scrollbar{display:none;width:0;height:0}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 h1,h2,h3{line-height:1.25;letter-spacing:-.01em}
