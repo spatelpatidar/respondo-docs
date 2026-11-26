@@ -292,15 +292,16 @@ body.nav-open .scrim{animation:fadeOnly .25s ease}
 @media (max-width:1023px){.sidebar{transition:transform .35s var(--ease-out)}}
 
 /* sidebar + "on this page" */
-html:not(.shell-seen) .sidebar>*{animation:sideIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0)*45ms + 200ms)}
+html:not(.shell-seen) .sidebar>*:not(.side-pill){animation:sideIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0)*45ms + 200ms)}
 .sidebar a{position:relative}
 .sidebar a.active::after{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--accent);animation:barGrow .5s var(--spring) .3s both}
 .sidebar .dot{transition:transform .3s var(--spring)}
 .sidebar a:hover .dot{transform:scale(1.45)}
 .sidebar a.active .dot{animation:dotPulse 2.6s ease-in-out infinite}
-.toc a{transition:color .2s,border-color .25s,transform .25s var(--ease-out)}
-.toc a:hover{transform:translateX(2px)}
-.toc a.active{transform:translateX(3px)}
+.toc a{transition:color .2s,border-color .25s,padding-left .25s var(--ease-out)}
+.toc a:hover,.toc a.active{padding-left:12px}
+.toc a.sub:hover,.toc a.sub.active{padding-left:24px}
+.toc a.active{border-left-color:var(--border)}   /* the sliding .toc-ind bar draws the accent line */
 
 /* page content */
 h2{position:relative}
@@ -378,6 +379,77 @@ details[open]>summary::before{transform:rotate(45deg)}
 :root[data-gem]{--accent-soft:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 :root[data-gem] #progress,:root[data-gem] h2::before{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff))}
 :root[data-gem] .orbs i{background:var(--accent)}
+
+/* ===== motion v3 =====
+   Animation only. Everything here is switched off by the reduced-motion rules (global block above + the one at the end). */
+@keyframes wordUp{from{opacity:0;transform:translateY(.5em);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes lineIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes targetFlash{from{background-color:color-mix(in srgb,var(--accent) 22%,transparent)}to{background-color:transparent}}
+@keyframes calloutGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--cc,var(--accent)) 45%,transparent)}60%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes pillSheen{0%,72%,100%{transform:translateX(-130%)}88%{transform:translateX(130%)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes popOut{to{opacity:0;transform:translateY(-8px) scale(.97)}}
+@keyframes kbdHint{0%,100%{transform:scale(1)}50%{transform:scale(1.3);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}}
+
+/* continuity: the header and sidebar are rebuilt on every page, so the pills start where the last page left them and glide */
+.sidebar a{z-index:1}
+.side-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:7px;background:var(--accent-soft);pointer-events:none}
+.side-pill.ready{transition:translate .45s var(--spring),width .45s var(--spring),height .45s var(--spring)}
+.side-pill::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--accent)}
+html:not(.shell-seen) .side-pill{animation:fadeOnly .45s ease .4s both}
+html:not(.shell-seen) .side-pill::before{animation:barGrow .5s var(--spring) .6s both}
+.sidebar.has-pill a.active{background:transparent}
+.sidebar.has-pill a.active::after{display:none}
+.arr{display:inline-block;transition:transform .3s var(--spring)}
+.sidebar a:hover .arr{transform:translate(2px,-2px)}
+.pager a:first-child:hover .arr{transform:translateX(-5px)}
+.pager a:last-child:hover .arr{transform:translateX(5px)}
+
+/* "on this page": one accent bar slides to the current section */
+.toc-ind{position:absolute;top:0;left:0;width:2px;height:0;border-radius:2px;background:var(--accent);opacity:0;pointer-events:none}
+.toc-ind.ready{transition:translate .4s var(--spring),height .4s var(--spring),left .3s ease,opacity .25s ease}
+
+/* page title: words rise in one by one */
+h1.split .w{display:inline-block}
+h1.split .w>span{display:inline-block;animation:wordUp .7s var(--ease-out) both;animation-delay:calc(var(--w,0)*70ms + 120ms)}
+h1.split .pill{animation:popBadge .5s var(--spring) both;animation-delay:calc(var(--wn,1)*70ms + 220ms)}
+.pill{position:relative;overflow:hidden}
+.pill::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);animation:pillSheen 5.5s ease-in-out 2s infinite}
+
+/* content */
+.code.in .ln{animation:lineIn .5s var(--ease-out) both;animation-delay:calc(var(--l,0)*55ms + 260ms)}
+.ln{display:inline-block}
+h2:target,h3:target{border-radius:8px;animation:targetFlash 1.8s ease-out .15s both}
+.callout.warn{--cc:#d97706}.callout.note{--cc:#2563eb}
+.callout.in{animation:calloutGlow 1.2s ease-out .5s 1}
+ul.in>li{animation:rowIn .5s var(--ease-out) both;animation-delay:calc(var(--i,0)*60ms + 120ms)}
+p code,li code,td code,.callout code{transition:background .2s,border-color .2s}
+p code:hover,li code:hover,td code:hover,.callout code:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.tbl th{transition:color .2s}
+.tbl td.col-hl,.tbl th.col-hl{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.tbl th.col-hl{color:var(--accent)}
+.tbl tr:hover td.col-hl{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+/* depth: the background glows sway as you scroll (translate stacks on top of the drift animation) */
+.orbs i{translate:0 calc(var(--sy,0px) * var(--k,-.3))}
+.orbs i:nth-child(1){--k:-.5}.orbs i:nth-child(2){--k:-.8}.orbs i:nth-child(3){--k:-.3}
+
+/* search: skeleton while pages load, shake on no results, exit animation, one-time "/" hint */
+.skel{height:49px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--text) 8%,transparent) 50%,transparent 100%) 0 0/200% 100%;animation:skel 1.3s linear infinite}
+.skel+.skel{opacity:.7}.skel+.skel+.skel{opacity:.45}
+.results .none.shk{animation:shake .4s ease}
+.modal.closing{pointer-events:none}
+.modal.open.closing{animation:fadeOut .18s ease both}
+.modal.open.closing .modal-box{animation:popOut .18s ease both}
+html:not(.shell-seen) .search-btn kbd{animation:kbdHint 1.3s ease 3s 2}
+
+/* mobile menu: items slide in one after another each time it opens */
+@media (max-width:1023px){body.nav-open .sidebar>*:not(.side-pill){animation:sideIn .45s var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms + 120ms)}}
+
+/* 404: the big number leans toward the pointer (translate/rotate stack on top of the float animation) */
+.nf-code{translate:var(--nx,0) var(--ny,0);rotate:var(--nr,0deg);transition:translate .25s ease-out,rotate .25s ease-out}
 
 @media (prefers-reduced-motion:reduce){.orbs,#progress{display:none}}
 @media print{.orbs,#progress,.nav-pill,.tab-ind,.ripple{display:none!important}}
