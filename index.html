@@ -26,9 +26,9 @@ render_unprocessable(message: "Validation failed", errors: user.errors)</pre></d
 
   <h2 id="gems">Choose your gem</h2>
   <div class="cards">
-    <a class="card" href="respondo.html" style="--c:var(--json)"><h3>respondo</h3><p>Consistent JSON responses for Rails controllers.</p><p><code>render_ok</code> <code>render_not_found</code></p></a>
-    <a class="card" href="respondo-graphql.html" style="--c:var(--gql)"><h3>respondo-graphql</h3><p>GraphQL-spec responses (<code>data</code>, <code>errors</code>, <code>extensions</code>) for everything outside your schema.</p><p><code>render_graphql_ok</code></p></a>
-    <a class="card" href="respondo-grpc.html" style="--c:var(--grpc)"><h3>respondo-grpc</h3><p>A protobuf envelope with real gRPC status codes and structured errors.</p><p><code>render_grpc_ok</code></p></a>
+    <a class="card" href="respondo" style="--c:var(--json)"><h3>respondo</h3><p>Consistent JSON responses for Rails controllers.</p><p><code>render_ok</code> <code>render_not_found</code></p></a>
+    <a class="card" href="respondo-graphql" style="--c:var(--gql)"><h3>respondo-graphql</h3><p>GraphQL-spec responses (<code>data</code>, <code>errors</code>, <code>extensions</code>) for everything outside your schema.</p><p><code>render_graphql_ok</code></p></a>
+    <a class="card" href="respondo-grpc" style="--c:var(--grpc)"><h3>respondo-grpc</h3><p>A protobuf envelope with real gRPC status codes and structured errors.</p><p><code>render_grpc_ok</code></p></a>
   </div>
 
   <h2 id="install">Install</h2>
@@ -61,7 +61,7 @@ bundle config set --global rubygems.pkg.github.com YOUR_GITHUB_USERNAME:YOUR_TOK
     <tr><td>Failure signal</td><td>HTTP status</td><td><code>errors[]</code> + HTTP status</td><td>gRPC status + envelope</td></tr>
     <tr><td>Helper prefix</td><td><code>render_</code></td><td><code>render_graphql_</code></td><td><code>render_grpc_</code></td></tr>
   </table></div>
-  <div class="pager"><span></span><a href="respondo.html"><small>Next</small>respondo →</a></div>
+  <div class="pager"><span></span><a href="respondo"><small>Next</small>respondo →</a></div>
 </article>
 <script src="shell.js"></script>
 </body>
