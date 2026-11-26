@@ -25,7 +25,7 @@
     <a class="badge" href="https://github.com/spatelpatidar/respondo-graphql/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
     <span class="badge">Apache 2.0</span><span class="badge">Ruby 2.7+</span>
   </div>
-  <p>The GraphQL sibling of <a href="respondo.html">respondo</a>. It is standalone: no dependency on <code>respondo</code>, its own namespace (<code>RespondoGraphql</code>), config and generator. Responses always use the GraphQL shape: <code>data</code>, <code>errors</code>, <code>extensions</code>.</p>
+  <p>The GraphQL sibling of <a href="respondo">respondo</a>. It is standalone: no dependency on <code>respondo</code>, its own namespace (<code>RespondoGraphql</code>), config and generator. Responses always use the GraphQL shape: <code>data</code>, <code>errors</code>, <code>extensions</code>.</p>
 
   <h2 id="when">When to use it</h2>
   <p>Your GraphQL schema already produces valid responses for queries and mutations. Use this gem for everything your controller answers <em>outside</em> the schema: authentication failures, rate limits, malformed requests, and REST-style endpoints that speak GraphQL-shaped JSON, so those look the same as the rest.</p>
@@ -148,7 +148,7 @@ end</pre></div>
     <li>Include it <strong>after</strong> the controller already has the JSON helpers. If you include <code>Respondo::ControllerHelpers</code> afterwards in the same class, <code>render_ok</code> is JSON again.</li>
   </ul>
 
-  <div class="pager"><a href="respondo.html"><small>Previous</small>← respondo</a><a href="respondo-grpc.html"><small>Next</small>respondo-grpc →</a></div>
+  <div class="pager"><a href="respondo"><small>Previous</small>← respondo</a><a href="respondo-grpc"><small>Next</small>respondo-grpc →</a></div>
 </article>
 <script src="shell.js"></script>
 </body>

@@ -7,27 +7,17 @@
   var REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var PAGES = [
-    { key: "home", href: "index.html", title: "Overview" },
-    { key: "compare", href: "compare.html", title: "Which gem do I need?" },
-    { key: "respondo", href: "respondo.html", title: "respondo", color: "var(--json)" },
-    { key: "graphql", href: "respondo-graphql.html", title: "respondo-graphql", color: "var(--gql)" },
-    { key: "grpc", href: "respondo-grpc.html", title: "respondo-grpc", color: "var(--grpc)" }
+    { key: "home", href: "./", title: "Overview" },
+    { key: "compare", href: "compare", title: "Which gem do I need?" },
+    { key: "respondo", href: "respondo", title: "respondo", color: "var(--json)" },
+    { key: "graphql", href: "respondo-graphql", title: "respondo-graphql", color: "var(--gql)" },
+    { key: "grpc", href: "respondo-grpc", title: "respondo-grpc", color: "var(--grpc)" }
   ];
   var current = document.body.dataset.page, repo = document.body.dataset.repo;
   /* each gem page takes its own accent colour (see "per-gem accent" in styles.css) */
   var GEM = { respondo: "json", graphql: "gql", grpc: "grpc" }[current];
   if (GEM) document.documentElement.dataset.gem = GEM;
 
-  /* ---------- clean URLs: /respondo instead of /respondo.html (live site only) ----------
-     GitHub Pages serves respondo.html at /respondo too. On localhost, plain file servers and file://
-     the real .html links are kept, so local testing never breaks. */
-  var host = location.hostname;
-  var PROD = /^https?:$/.test(location.protocol) && host.indexOf(".") > -1 && !/^\d+\.\d+\.\d+\.\d+$/.test(host);
-  function clean(h) {
-    if (!PROD || !h || /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(h)) return h;     // external, mailto:, same-page anchors
-    h = h.replace(/(^|\/)index\.html(?=$|[#?])/, "$1").replace(/\.html(?=$|[#?])/, "");
-    return (h === "" || h.charAt(0) === "#" || h.charAt(0) === "?") ? "./" + h : h;
-  }
   var GH = '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
 
   /* ---------- build the shell around the page's <article> ---------- */
@@ -51,7 +41,7 @@
     '<a class="skip" href="#main">Skip to content</a>' +
     '<header class="header"><div class="hdr-left">' +
       '<button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">' + MENU + '</button>' +
-      '<a class="brand" href="index.html"><svg class="logo" viewBox="0 0 400 400" width="30" height="30" aria-hidden="true"><rect width="400" height="400" rx="80" fill="var(--surface-2)" stroke="var(--border)" stroke-width="4"/><g transform="translate(0 30)" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M 128 280 L 128 80" stroke="var(--json)"/><path pathLength="1" d="M 128 80 H 215 C 265 80, 265 175, 215 175 H 146" stroke="var(--gql)"/><path pathLength="1" d="M 146 175 L 240 280" stroke="var(--grpc)"/></g></svg>Respondo</a>' +
+      '<a class="brand" href="./"><svg class="logo" viewBox="0 0 400 400" width="30" height="30" aria-hidden="true"><rect width="400" height="400" rx="80" fill="var(--surface-2)" stroke="var(--border)" stroke-width="4"/><g transform="translate(0 30)" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M 128 280 L 128 80" stroke="var(--json)"/><path pathLength="1" d="M 128 80 H 215 C 265 80, 265 175, 215 175 H 146" stroke="var(--gql)"/><path pathLength="1" d="M 146 175 L 240 280" stroke="var(--grpc)"/></g></svg>Respondo</a>' +
       '</div><nav class="topnav" aria-label="Gems">' +
         ["respondo", "graphql", "grpc", "compare"].map(function (k) {
           var p = nav(k), label = { respondo: "respondo", graphql: "respondo-graphql", grpc: "respondo-grpc", compare: "Compare" }[k];
@@ -84,13 +74,6 @@
   while (shell.firstChild) document.body.insertBefore(shell.firstChild, $("script[src='shell.js']"));
 
   document.documentElement.classList.remove("shell-pending"); // header, sidebar and content now appear together
-  if (PROD) {
-    $$("a[href]").forEach(function (a) { a.setAttribute("href", clean(a.getAttribute("href"))); });
-    if (current !== "notfound") {      // someone opened /respondo.html: show /respondo in the address bar
-      var shown = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
-      if (shown !== location.pathname) { try { history.replaceState(null, "", shown + location.search + location.hash); } catch (e) {} }
-    }
-  }
   var toc = $("#toc"), modal = $("#modal");
   (function () {
     var h = $(".header"), seen = false;
@@ -136,7 +119,7 @@
       document.body.appendChild(box);
     }
     while (box.children.length >= 3) box.removeChild(box.firstChild);       // keep the stack short
-    var t = document.createElement("div"); t.className = "toast toast-" + type;
+    var t = document.createElement("div"); t.className = "toast toast-" + type; t.style.setProperty("--d", (ms || 2200) + "ms");
     t.innerHTML = TOAST_ICONS[type] + "<span></span>"; t.lastChild.textContent = message;
     box.appendChild(t);
     var timer = setTimeout(close, ms || 2200);
@@ -201,6 +184,8 @@
         if (ok) {
           btn.textContent = "Copied"; btn.classList.add("copied");
           setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+          box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+          setTimeout(function () { box.classList.remove("flash"); }, 800);
           toast("Code copied to clipboard");
         } else toast("Couldn't copy. Select the code and press Ctrl+C", "error", 3200);
       });
@@ -221,9 +206,12 @@
       ind.style.width = b.offsetWidth + "px"; ind.style.transform = "translateX(" + b.offsetLeft + "px)";
     }
     tabPlacers.push(place);
+    var curTab = 0;
     btns.forEach(function (b, i) {
       b.setAttribute("aria-selected", i === 0);
       b.addEventListener("click", function () {
+        if (!REDUCE && i !== curTab) { panels[i].classList.add("dx"); panels[i].style.setProperty("--dx", (i > curTab ? 16 : -16) + "px"); }   // slide in from the side we moved toward
+        curTab = i;
         btns.forEach(function (x, j) { x.setAttribute("aria-selected", j === i); panels[j].hidden = j !== i; });
         place();
       });
@@ -402,7 +390,13 @@
     }));
     return indexP;
   }
-  var q = $("#q"), results = $("#results"), sel = -1, fresh = false, hadHits = false;   // fresh: stagger the first list after the modal opens
+  var q = $("#q"), results = $("#results"), sel = -1, fresh = false, hadHits = false, resInd = null;
+  function placeRes(a) {      // slide the highlight to a result (or hide it)
+    if (!resInd) return;
+    if (!a) { resInd.style.opacity = "0"; return; }
+    resInd.style.height = a.offsetHeight + "px"; resInd.style.translate = "0 " + a.offsetTop + "px"; resInd.style.opacity = "1";
+    if (!resInd.classList.contains("ready")) { var r = resInd; requestAnimationFrame(function () { requestAnimationFrame(function () { r.classList.add("ready"); }); }); }
+  }   // fresh: stagger the first list after the modal opens
   function render(term) {
     var t = term.trim().toLowerCase(), hits = [];
     if (t) {
@@ -412,17 +406,18 @@
       });
       hits.sort(function (a, b) { return a.score - b.score; });
     } else hits = (index || []).filter(function (e) { return e.href.indexOf("#") > -1; }).slice(0, 8).map(function (e) { return { e: e, pos: -1 }; });
-    results.innerHTML = ""; sel = -1;
+    results.innerHTML = ""; sel = -1; resInd = null; results.classList.remove("has-ind");
     if (!hits.length) { results.innerHTML = '<div class="none' + (hadHits ? " shk" : "") + '">No results</div>'; hadHits = false; return; }
     hadHits = true;
     hits.slice(0, 12).forEach(function (h, i) {
-      var a = document.createElement("a"); a.setAttribute("href", clean(h.e.href));
+      var a = document.createElement("a"); a.setAttribute("href", h.e.href);
       if (fresh) { a.className = "stag"; a.style.setProperty("--i", i); }
       var snip = t && h.pos > -1 ? "…" + h.e.text.slice(Math.max(0, h.pos - 30), h.pos + 80).trim() + "…" : "";
       var b = document.createElement("strong"); b.textContent = h.e.head;
       var s = document.createElement("small"); s.textContent = h.e.title + (snip ? " · " + snip : "");
       a.appendChild(b); a.appendChild(s); results.appendChild(a);
     });
+    if (!REDUCE) { resInd = document.createElement("span"); resInd.className = "res-ind"; resInd.setAttribute("aria-hidden", "true"); results.insertBefore(resInd, results.firstChild); results.classList.add("has-ind"); }
     fresh = false;
   }
   var closeT = null;
@@ -443,16 +438,23 @@
   $("#searchBtn").addEventListener("click", openSearch);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeSearch(); });
   q.addEventListener("input", function () { render(q.value); });
+  results.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a"); if (a) placeRes(a); });
+  results.addEventListener("mouseleave", function () { placeRes($$("a", results)[sel]); });
   q.addEventListener("keydown", function (e) {
     var items = $$("a", results);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items.forEach(function (a, i) { a.classList.toggle("sel", i === sel); });
+      placeRes(items[sel]); if (items[sel]) items[sel].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter" && items.length) { location.href = items[Math.max(sel, 0)].href; }
   });
   document.addEventListener("keydown", function (e) {
     var tag = (e.target.tagName || "").toLowerCase();
-    if ((e.key === "/" && tag !== "input") || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); openSearch(); }
+    if ((e.key === "/" && tag !== "input") || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
+      e.preventDefault(); openSearch();
+      var sbtn = $("#searchBtn"); sbtn.classList.remove("hit"); void sbtn.offsetWidth; sbtn.classList.add("hit");      // the button acknowledges the shortcut
+      setTimeout(function () { sbtn.classList.remove("hit"); }, 500);
+    }
     if (e.key === "Escape") closeSearch();
   });
 
@@ -593,8 +595,46 @@
       if (a.pathname === location.pathname && a.search === location.search) return;   // same page or just an #anchor
       e.preventDefault();
       document.documentElement.classList.add("leaving");
+      if (!$("#navbar")) { var nb = document.createElement("div"); nb.id = "navbar"; nb.setAttribute("aria-hidden", "true"); document.body.appendChild(nb); }   // loading bar
       setTimeout(function () { location.href = a.href; }, 200);
     });
-    addEventListener("pageshow", function () { document.documentElement.classList.remove("leaving"); });   // back button / bfcache
+    addEventListener("pageshow", function () {      // back button / bfcache
+      document.documentElement.classList.remove("leaving");
+      var nb = $("#navbar"); if (nb) nb.parentNode.removeChild(nb);
+    });
+
+    // desktop pointer effects (skipped on touch screens)
+    if (matchMedia("(hover:hover)").matches) {
+      // magnetic buttons: pulled slightly toward the pointer, springing back on leave
+      $$(".btn,.icon-btn,.search-btn").forEach(function (el) {
+        var last = "0px 0px";
+        el.addEventListener("pointermove", function (e) {
+          var r = el.getBoundingClientRect();
+          last = ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + "px " + ((e.clientY - r.top - r.height / 2) * .3).toFixed(1) + "px";
+          el.style.translate = last;
+        });
+        el.addEventListener("pointerleave", function () {
+          el.style.translate = "";
+          if (el.animate) el.animate({ translate: [last, "0px 0px"] }, { duration: 450, easing: "cubic-bezier(.34,1.56,.64,1)" });
+          last = "0px 0px";
+        });
+      });
+      // code blocks: soft light follows the pointer
+      $$(".code").forEach(function (c) {
+        c.addEventListener("pointermove", function (e) {
+          var r = c.getBoundingClientRect();
+          c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+        });
+      });
+      // cards: tilt in 3D toward the pointer
+      $$("a.card").forEach(function (c) {
+        c.addEventListener("pointermove", function (e) {
+          var r = c.getBoundingClientRect();
+          c.style.setProperty("--rx", (-((e.clientY - r.top) / r.height - .5) * 7).toFixed(2) + "deg");
+          c.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 9).toFixed(2) + "deg");
+        });
+        c.addEventListener("pointerleave", function () { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
+      });
+    }
   })();
 })();

@@ -34,7 +34,7 @@ Each gem has its own file, so fixing one gem's docs never touches another's.
 - Toast messages for code copy, section-link copy and theme switch.
 - Scroll animations. Everything switches off for visitors who have "reduce motion" turned on.
 - A 404 page with a "did you mean…?" suggestion for close typos.
-- Clean URLs on the live site: `/respondo-docs/respondo` instead of `/respondo-docs/respondo.html`. Old `.html` links keep working and are tidied in the address bar.
+- Clean URLs: every internal link is written without `.html` (`respondo`, `compare`, `./` for the overview), so the address bar shows `/respondo-docs/respondo`. No JavaScript is involved. GitHub Pages serves `respondo.html` at `/respondo` by itself.
 
 ## Project structure
 
@@ -57,7 +57,7 @@ Serve the folder over HTTP. Pick one:
 
 ```bash
 npx serve .                     # recommended: also shows 404.html for wrong URLs
-python3 -m http.server 8000     # simple, but wrong URLs get Python's own error page
+python3 -m http.server 8000     # links without .html will 404 here, so prefer npx serve
 ```
 
 Then open the address it prints (for example http://localhost:3000 or http://localhost:8000).
@@ -143,9 +143,11 @@ respondoToast("Stays longer", "success", 4000); // optional duration in ms
 
 ### Clean URLs
 
-On the live site (any real domain, such as `*.github.io` or a custom domain) `shell.js` rewrites internal links and the address bar to drop `.html`, so `respondo.html` shows as `/respondo` and `index.html` as `/`. GitHub Pages serves `respondo.html` at `/respondo` by itself, so no redirect rules are needed. Old `.html` links still work.
+Internal links in the HTML files and in `shell.js` are written without the extension: `respondo`, `respondo-graphql`, `respondo-grpc`, `compare`, and `./` for the overview. GitHub Pages serves `respondo.html` at `/respondo` by itself, so no script and no redirect rules are needed, and the address bar never shows `.html`.
 
-On `localhost`, other private addresses (such as `192.168.x.x`) and `file://`, the real `.html` links are kept, because plain file servers like Live Server and `python -m http.server` do not resolve `/respondo` to `respondo.html`.
+Someone who types `/respondo.html` by hand still gets the page, but GitHub Pages cannot redirect that URL without a server rule, so it stays as typed.
+
+Locally, use `npx serve .` (it resolves `/respondo` to `respondo.html`). `python3 -m http.server` and VS Code Live Server do not, so links will 404 there and search cannot load the other pages.
 
 ## Notes
 

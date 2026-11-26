@@ -451,5 +451,63 @@ html:not(.shell-seen) .search-btn kbd{animation:kbdHint 1.3s ease 3s 2}
 /* 404: the big number leans toward the pointer (translate/rotate stack on top of the float animation) */
 .nf-code{translate:var(--nx,0) var(--ny,0);rotate:var(--nr,0deg);transition:translate .25s ease-out,rotate .25s ease-out}
 
-@media (prefers-reduced-motion:reduce){.orbs,#progress{display:none}}
-@media print{.orbs,#progress,.nav-pill,.tab-ind,.ripple{display:none!important}}
+/* ===== motion v4 =====
+   Animation only. Reduced motion: the global rule kills every animation/transition, the JS parts never start. */
+@keyframes navLoad{from{transform:scaleX(0)}to{transform:scaleX(.85)}}
+@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes codeFlash{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+@keyframes tabSlide{from{opacity:0;transform:translateX(var(--dx,14px))}to{opacity:1;transform:none}}
+@keyframes h1Away{to{opacity:.3;translate:0 -18px}}
+@keyframes selIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* loading bar across the top while the next page opens */
+#navbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:300;pointer-events:none;background:linear-gradient(90deg,var(--json),var(--gql),var(--grpc));transform-origin:0 50%;transform:scaleX(0);animation:navLoad .9s var(--ease-out) forwards}
+
+/* toast: a bar counts down the time left */
+.toast{position:relative;overflow:hidden}
+.toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#16a34a;transform-origin:0 50%;animation:toastBar var(--d,2200ms) linear forwards}
+.toast-info::after{background:var(--accent)}.toast-error::after{background:#dc2626}
+
+/* code: pointer spotlight, green flash when copied */
+.code::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.06),transparent 70%)}
+.code:hover::before{opacity:1}
+.code.flash{animation:codeFlash .7s ease-out}
+
+/* cards tilt toward the pointer (the lift from before stays) */
+a.card:hover{transform:perspective(900px) translateY(-5px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+a.card:active{transform:perspective(900px) translateY(-2px) scale(.99)}
+
+/* tables: an accent bar marks the row under the pointer */
+.tbl td:first-child{transition:background .2s,box-shadow .25s var(--ease-out)}
+.tbl tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+
+/* tabs slide in from the side you moved toward */
+.tab-panel.dx:not([hidden]){animation:tabSlide .32s var(--ease-out)}
+
+/* header logo settles smaller once you scroll */
+.brand .logo{transition:transform .35s cubic-bezier(.3,1.6,.5,1),scale .3s var(--ease-out)}
+.header.scrolled .logo{scale:.88}
+
+/* search: the highlight slides between results, ↵ marks the one Enter will open, the button pops when you press / */
+.results{position:relative}
+.results a{position:relative;z-index:1}
+.res-ind{position:absolute;left:0;right:0;top:0;height:0;z-index:0;opacity:0;pointer-events:none;background:var(--accent-soft)}
+.res-ind.ready{transition:translate .22s var(--ease-out),height .22s var(--ease-out),opacity .15s ease}
+.results.has-ind a:hover,.results.has-ind a.sel{background:transparent}
+.results a.sel::after{content:"↵";position:absolute;right:18px;top:50%;translate:0 -50%;color:var(--accent);font:600 .85rem var(--mono);animation:selIn .2s var(--ease-out) both}
+#searchBtn.hit{animation:btnPop .45s var(--spring)}
+
+/* page title drifts up and fades as you scroll (browsers with scroll-driven animations only) */
+@supports (animation-timeline:scroll()){
+  h1{animation:h1Away linear both;animation-timeline:scroll(root block);animation-range:0 380px}
+}
+
+/* accordions open and close smoothly (Chromium; elsewhere they just snap as before) */
+@supports (interpolate-size:allow-keywords){
+  :root{interpolate-size:allow-keywords}
+  details::details-content{block-size:0;overflow:hidden;transition:block-size .55s cubic-bezier(.3,.7,.2,1),content-visibility .55s allow-discrete}
+  details[open]::details-content{block-size:auto}
+}
+
+@media (prefers-reduced-motion:reduce){.orbs,#progress,#navbar{display:none}details::details-content{transition:none}h1{animation:none}}
+@media print{.orbs,#progress,#navbar,.nav-pill,.tab-ind,.ripple{display:none!important}}

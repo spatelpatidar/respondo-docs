@@ -24,18 +24,18 @@
   <div class="nf-code" aria-hidden="true">404</div>
   <h1>Page not found</h1>
   <p class="lede">We couldn't find <code id="nf-path">this page</code>. It may have moved, or the link may have a typo.</p>
-  <p id="nf-suggest" hidden>Did you mean <a id="nf-suggest-link" href="index.html"></a>?</p>
+  <p id="nf-suggest" hidden>Did you mean <a id="nf-suggest-link" href="./"></a>?</p>
 
   <div class="nf-actions">
-    <a class="btn primary" href="index.html">Back to overview</a>
+    <a class="btn primary" href="./">Back to overview</a>
     <button class="btn" type="button" id="nf-search">Search the docs</button>
   </div>
 
   <p class="nf-label">Or jump straight to a gem</p>
   <div class="cards">
-    <a class="card" href="respondo.html" style="--c:var(--json)"><h3>respondo</h3><p>Consistent JSON responses for Rails.</p></a>
-    <a class="card" href="respondo-graphql.html" style="--c:var(--gql)"><h3>respondo-graphql</h3><p>GraphQL-spec responses.</p></a>
-    <a class="card" href="respondo-grpc.html" style="--c:var(--grpc)"><h3>respondo-grpc</h3><p>Envelopes and status codes for gRPC.</p></a>
+    <a class="card" href="respondo" style="--c:var(--json)"><h3>respondo</h3><p>Consistent JSON responses for Rails.</p></a>
+    <a class="card" href="respondo-graphql" style="--c:var(--gql)"><h3>respondo-graphql</h3><p>GraphQL-spec responses.</p></a>
+    <a class="card" href="respondo-grpc" style="--c:var(--grpc)"><h3>respondo-grpc</h3><p>Envelopes and status codes for gRPC.</p></a>
   </div>
 </article>
 <script>
@@ -44,7 +44,7 @@
   if (path && path !== "/") el.textContent = path;
 
   // "Did you mean …?" for near misses such as /respondo-graphq or /compare.htm
-  var pages = { "respondo": "respondo.html", "respondo-graphql": "respondo-graphql.html", "respondo-grpc": "respondo-grpc.html", "compare": "compare.html", "overview": "index.html" };
+  var pages = { "respondo": "respondo", "respondo-graphql": "respondo-graphql", "respondo-grpc": "respondo-grpc", "compare": "compare", "overview": "./" };
   var seg = path.split("/").filter(Boolean).pop() || "";
   seg = seg.replace(/\.html?$/i, "").toLowerCase();
   function lev(a, b) {
