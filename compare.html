@@ -26,6 +26,7 @@
     <tr><td>Namespace</td><td><code>Respondo</code></td><td><code>RespondoGraphql</code></td><td><code>RespondoGrpc</code></td></tr>
     <tr><td>Helper prefix</td><td><code>render_</code></td><td><code>render_graphql_</code></td><td><code>render_grpc_</code></td></tr>
     <tr><td>Envelope</td><td><code>success, message, data, errors, meta</code></td><td><code>data, errors, extensions</code></td><td><code>respondo.v1.Response</code></td></tr>
+    <tr><td><code>data</code> shape</td><td>Models and jsonapi-serializer output become <code>{ id, type, attributes }</code>; plain hashes and arrays unchanged</td><td>As you pass it, always a map (an Array or scalar is wrapped as <code>{ result: … }</code>)</td><td>As you pass it, in <code>Response.data</code> (or a protobuf message in <code>payload</code>)</td></tr>
     <tr><td>Failure signal</td><td>HTTP status</td><td><code>errors[]</code> + HTTP status</td><td>gRPC status + envelope</td></tr>
     <tr><td>Rails integration</td><td>Railtie, generator</td><td>Railtie, generator</td><td>Include <code>ServiceHelpers</code></td></tr>
     <tr><td>Typed payloads</td><td>No</td><td>No</td><td>Yes (<code>Any</code>)</td></tr>
@@ -33,6 +34,8 @@
     <tr><td>Helper count</td><td>All HTTP codes</td><td>2xx plus 40 error helpers</td><td>2xx, 4xx (29), 5xx (11)</td></tr>
     <tr><td>License</td><td>MIT</td><td>Apache 2.0</td><td>Apache 2.0</td></tr>
   </table></div>
+  <div class="callout note"><strong>Only respondo reshapes <code>data</code></strong>
+    <p>The <code>id</code> / <code>type</code> / <code>attributes</code> resource shape belongs to <code>respondo</code> (JSON). <code>respondo-graphql</code> and <code>respondo-grpc</code> put your <code>data:</code> in their envelope as you give it, so a client reading a REST response and a GraphQL or gRPC response will see different <code>data</code> shapes.</p></div>
   <h2 id="together">Using them together</h2>
   <div class="code"><pre data-lang="ruby"># Gemfile
 gem "respondo"

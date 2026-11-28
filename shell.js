@@ -637,4 +637,24 @@
       });
     }
   })();
+   /* ---------- live gem versions ----------
+     <span class="pill" data-gem-version="respondo" data-label="JSON">JSON · v2.2.0</span>
+     The text inside is only a fallback. The real version comes from a small Cloudflare Worker that asks
+     RubyGems (browsers cannot call RubyGems directly: it sends no CORS headers). If the Worker cannot
+     be reached the fallback text stays. */
+  (function () {
+    var VERSIONS_URL = "https://respondo-versions.shailendrapatidar00.workers.dev";   // <- your Worker URL
+    var pills = $$("[data-gem-version]");
+    if (!pills.length || typeof fetch !== "function") return;
+    var VERSION = /^\d+(\.\d+)*([.-][0-9A-Za-z.]+)?$/;
+    fetch(VERSIONS_URL)
+      .then(function (r) { if (!r.ok) throw new Error("versions " + r.status); return r.json(); })
+      .then(function (versions) {
+        pills.forEach(function (el) {
+          var v = versions && versions[el.dataset.gemVersion];
+          if (v && VERSION.test(String(v))) el.textContent = (el.dataset.label ? el.dataset.label + " \u00b7 " : "") + "v" + v;
+        });
+      })
+      .catch(function (err) { if (window.console) console.warn("[respondo-docs] could not load gem versions, showing the fallback text.", err); });
+  })();
 })();
