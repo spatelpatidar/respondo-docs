@@ -110,9 +110,17 @@ Open the gem's page and edit the HTML inside `<article class="page active">`. Us
 
 ### Update for a new gem release
 
-1. Edit the version pill in the page's `<h1>` (for example `JSON · v2.2.0`).
+1. The version pill in each page's `<h1>` fills itself in with the latest version published on RubyGems. There is nothing to edit on a release. `shell.js` asks a small Cloudflare Worker (the `VERSIONS_URL` line in the "live gem versions" block), which reads the RubyGems API and adds the CORS header that browsers need (RubyGems does not send one). Answers are cached for about 5 minutes, so a new release shows up within minutes. If the Worker can't be reached, the pill stays empty and is hidden by `.pill:empty` in `styles.css`, so the site never shows a wrong version.
 2. Update the changed sections: config options, helpers, response shape.
 3. Check the defaults against the gem's source rather than its README examples.
+
+For a new gem page, give the pill `data-gem-version="<rubygems name>"` and `data-label="<label>"`, and keep the `<span>` empty:
+
+```html
+<span class="pill" data-gem-version="respondo" data-label="JSON" style="background:var(--json)"></span>
+```
+
+Then add the gem's name to `GEMS` at the top of the Worker (Cloudflare dashboard → Workers & Pages → `respondo-versions` → Edit code) and deploy it.
 
 ### Add a new page
 
@@ -154,3 +162,4 @@ Locally, use `npx serve .` (it resolves `/respondo` to `respondo.html`). `python
 - Search loads the other pages the first time it is opened, so it needs the site served over HTTP (GitHub Pages, `npx serve` and Live Server are all fine).
 - Fonts (Inter and JetBrains Mono) load from Google Fonts. Without them the site falls back to the system fonts.
 - The header entrance animation plays once per browser session, so moving between pages stays calm.
+- The version pills depend on the Cloudflare Worker named in `VERSIONS_URL` in `shell.js`. If you rename or delete the Worker, update that line.

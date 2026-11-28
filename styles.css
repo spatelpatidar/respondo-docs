@@ -514,3 +514,4 @@ a.card:active{transform:perspective(900px) translateY(-2px) scale(.99)}
 
 @media (prefers-reduced-motion:reduce){.orbs,#progress,#navbar{display:none}details::details-content{transition:none}h1{animation:none}}
 @media print{.orbs,#progress,#navbar,.nav-pill,.tab-ind,.ripple{display:none!important}}
+.pill:empty{display:none}
