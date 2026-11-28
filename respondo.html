@@ -61,17 +61,37 @@ end</pre></div>
     <tr><th>Key</th><th>Type</th><th>Description</th></tr>
     <tr><td><code>success</code></td><td>Boolean</td><td><code>true</code> or <code>false</code>, always present</td></tr>
     <tr><td><code>message</code></td><td>String</td><td>Human-readable description</td></tr>
-    <tr><td><code>data</code></td><td>Object / Array / null</td><td>The payload</td></tr>
+    <tr><td><code>data</code></td><td>Object / Array / null</td><td>The payload (a resource object for models and serializers)</td></tr>
     <tr><td><code>meta</code></td><td>Object</td><td>Timestamp, pagination, optional <code>request_id</code></td></tr>
     <tr><td><code>errors</code></td><td>Object</td><td>Errors only: <code>{ field: ["message"] }</code></td></tr>
   </table></div>
   <div class="tabs" data-tabs>
-    <div class="tab-list" role="tablist"><button role="tab">Success</button><button role="tab">Validation error</button></div>
+    <div class="tab-list" role="tablist"><button role="tab">Success</button><button role="tab">List</button><button role="tab">Validation error</button></div>
     <div class="tab-panel"><div class="code"><pre data-lang="json">{
   "success": true,
-  "message": "Post published",
-  "data": { "id": 42, "title": "Hello World" },
+  "message": "Movie fetched",
+  "data": {
+    "id": "3",
+    "type": "movie",
+    "attributes": { "name": "test movie", "year": null },
+    "relationships": {
+      "actors": { "data": [{ "id": "1", "type": "actor" }, { "id": "2", "type": "actor" }] },
+      "owner":  { "data": { "id": "3", "type": "user" } }
+    }
+  },
   "meta": { "timestamp": "2024-06-15T10:30:00Z" }
+}</pre></div></div>
+    <div class="tab-panel" hidden><div class="code"><pre data-lang="json">{
+  "success": true,
+  "message": "Users fetched",
+  "data": [
+    { "id": "1", "type": "user", "attributes": { "name": "Alice" } },
+    { "id": "2", "type": "user", "attributes": { "name": "Bob" } }
+  ],
+  "meta": {
+    "timestamp": "2024-06-15T10:30:00Z",
+    "pagination": { "currentPage": 1, "totalPages": 4, "totalCount": 98 }
+  }
 }</pre></div></div>
     <div class="tab-panel" hidden><div class="code"><pre data-lang="json">{
   "success": false,
@@ -81,6 +101,7 @@ end</pre></div>
   "meta": { "timestamp": "2024-06-15T10:30:00Z" }
 }</pre></div></div>
   </div>
+  <p>Models, relations and <a href="#serializers">jsonapi-serializer output</a> always come out as a resource object (or an Array of them). A plain hash or array that you build yourself is not reshaped; see <a href="#plain-data">Plain data</a>.</p>
 
   <h2 id="pagination">Pagination</h2>
   <p>Pass a <code>pagination:</code> hash and it lands in <code>meta.pagination</code> for every endpoint.</p>
@@ -102,61 +123,77 @@ end</pre></div>
 end</pre></div>
 
   <h2 id="serialization">Serialization</h2>
-  <p>Respondo converts what you pass to <code>data:</code> automatically.</p>
+  <p>Respondo converts what you pass to <code>data:</code> automatically. Whatever the source, a resource comes out as <code>{ id, type, attributes, relationships }</code>.</p>
   <div class="tbl"><table>
-    <tr><th>Input</th><th>Output</th></tr>
-    <tr><td><code>ActiveRecord::Base</code> instance</td><td><code>record.as_json</code></td></tr>
-    <tr><td><code>ActiveRecord::Relation</code></td><td>Array of <code>as_json</code> records</td></tr>
+    <tr><th>Input</th><th>Output in <code>data</code></th></tr>
+    <tr><td><code>ActiveRecord::Base</code> instance</td><td>A resource object. <code>type</code> is the model name (<code>Movie</code> gives <code>"movie"</code>), <code>id</code> is a string</td></tr>
+    <tr><td><code>ActiveRecord::Relation</code></td><td>An Array of resource objects</td></tr>
+    <tr><td>jsonapi-serializer / fast_jsonapi <code>serializable_hash</code> (or the serializer instance)</td><td>The document is unwrapped: <code>data</code> is the resource object or Array, with no <code>data.data</code></td></tr>
     <tr><td><code>ActiveModel::Errors</code></td><td><code>{ field: ["message", …] }</code></td></tr>
-    <tr><td><code>Hash</code> / <code>Array</code></td><td>Passed through, values serialized recursively</td></tr>
+    <tr><td><code>Hash</code> / <code>Array</code> that is not a JSON:API document</td><td>Passed through unchanged, values serialized recursively</td></tr>
     <tr><td><code>Exception</code></td><td><code>{ message: e.message }</code></td></tr>
     <tr><td>Responds to <code>#as_json</code> / <code>#to_h</code></td><td>Calls it</td></tr>
     <tr><td>String, Integer, …</td><td>As-is</td></tr>
   </table></div>
-  <div class="callout warn"><strong>Don't expose raw models</strong>
-    <p><code>record.as_json</code> includes every column, such as <code>password_digest</code>, API tokens and internal flags. Return an allow-listed shape in production.</p></div>
-  <div class="code"><pre data-lang="ruby">render_ok(data: user.as_json(only: %i[id name email]))
+  <p>There is nothing to configure: this shape is always applied.</p>
 
-# or configure one serializer for the whole app
-config.serializer = ->(obj) { UserBlueprint.render_as_hash(obj) }</pre></div>
+  <h3 id="serializers">Using jsonapi-serializer</h3>
+  <p>Build the resource with <a href="https://github.com/jsonapi-serializer/jsonapi-serializer" target="_blank" rel="noopener">jsonapi-serializer</a> (or <code>fast_jsonapi</code>) and pass its <code>serializable_hash</code>. Respondo unwraps the JSON:API document, keeps <code>type</code> and <code>relationships</code>, and wraps the result in the standard envelope.</p>
+  <div class="code"><pre data-lang="ruby">class MovieSerializer
+  include JSONAPI::Serializer
+  set_type :movie
+  attributes :name, :year
+  has_many :actors
+  belongs_to :owner, serializer: :user
+end
+
+class MoviesController &lt; ApplicationController
+  def show
+    movie = Movie.find(params[:id])
+    render_ok(data: MovieSerializer.new(movie).serializable_hash, message: "Movie fetched")
+  end
+
+  def index
+    movies = Movie.page(params[:page]).per(20)
+    render_ok(data: MovieSerializer.new(movies).serializable_hash, message: "Movies fetched",
+              pagination: { current_page: movies.current_page, total_pages: movies.total_pages,
+                            total_count: movies.total_count })
+  end
+end</pre></div>
+  <p>This is exactly the response shown in <a href="#shape">Response shape</a>. Passing the serializer instance (<code>MovieSerializer.new(movie)</code>) also works: Respondo calls its <code>serializable_hash</code>.</p>
+  <ul>
+    <li>The document's <code>links</code>, <code>included</code> and own <code>meta</code> move into the response <code>meta</code>.</li>
+    <li>Ids and types are strings, as JSON:API requires.</li>
+    <li>A document nested in a bigger hash, such as <code>{ token: "abc", user: UserSerializer.new(user).serializable_hash }</code>, is unwrapped in place. Its <code>links</code> and <code>included</code> are dropped because the envelope has no place for them.</li>
+    <li>To expose one serializer for the whole app, set <code>config.serializer = -&gt;(obj) { MovieSerializer.new(obj).serializable_hash }</code>. It is used for models and relations.</li>
+  </ul>
+
+  <h3 id="raw-models">Raw models (no serializer)</h3>
+  <p>A model or relation passed without a serializer is rendered in the same shape. The attributes come from <code>as_json</code>; the primary key and <code>belongs_to</code> foreign keys are not repeated inside them.</p>
+  <div class="code"><pre data-lang="ruby">render_ok(data: Movie.find(3), message: "Movie fetched")</pre></div>
+  <div class="code"><pre data-lang="json">"data": {
+  "id": "3",
+  "type": "movie",
+  "attributes": { "name": "test movie", "year": null },
+  "relationships": { "owner": { "data": { "id": "3", "type": "user" } } }
+}</pre></div>
+  <ul>
+    <li><code>belongs_to</code> relationships are built from the foreign key, so they run no query.</li>
+    <li><code>has_many</code> / <code>has_one</code> relationships appear only when already loaded (<code>Movie.includes(:actors)</code>), so there is no N+1.</li>
+  </ul>
+  <div class="callout warn"><strong>Don't expose raw models</strong>
+    <p>A raw model exposes every column, such as <code>password_digest</code>, API tokens and internal flags. Use a serializer that allow-lists attributes in production.</p></div>
   <p>Set <code>config.strict_serialization = true</code> to make Respondo raise <code>Respondo::UnsafeSerializationError</code> whenever a raw model or relation is passed without a serializer. Without it, a one-time warning is logged per model class.</p>
 
-  <h3 id="serializers">Using your own serializer</h3>
-  <p>Respondo does not replace your serializers. It only wraps the response in the standard shape (<code>success</code>, <code>message</code>, <code>data</code>, <code>meta</code>). Whatever you pass as <code>data:</code> ends up in <code>data</code>, so use whichever style fits your API.</p>
-  <div class="tabs" data-tabs>
-    <div class="tab-list" role="tablist"><button role="tab">Pass records directly</button><button role="tab">Use your serializer</button></div>
-    <div class="tab-panel">
-      <div class="code"><pre data-lang="ruby">def index
-  render_ok(data: User.all, message: "Users fetched")
-end</pre></div>
-      <p>Models and relations are converted with <code>as_json</code>, which includes <strong>every column</strong>. That is fine for quick prototypes; for production prefer a serializer or an allow-list.</p>
-    </div>
-    <div class="tab-panel" hidden>
-      <div class="code"><pre data-lang="ruby">class UsersController &lt; ApplicationController
-  def show
-    user = User.find(params[:id])
-    render_ok(data: UserSerializer.new(user).as_json, message: "User fetched")
-  end
-end
-
-class ProfilesController &lt; ApplicationController
-  def show
-    profile = current_user.profile
-    render_ok(data: ProfileSerializer.new(profile).as_json, message: "Profile fetched")
-  end
-end
-
-class BookingsController &lt; ApplicationController
-  def index
-    bookings = current_user.bookings.page(params[:page]).per(20)
-    data = bookings.map { |b| BookingSerializer.new(b).as_json }
-    render_ok(data: data, message: "Bookings fetched")
-  end
-end</pre></div>
-      <p>Use the serializer you already have for each resource: a <code>UserSerializer</code>, a <code>ProfileSerializer</code>, a <code>BookingSerializer</code>, or Blueprinter / ActiveModelSerializers output. Respondo takes the hash or array you give it and wraps it, so you control exactly which fields are exposed.</p>
-    </div>
-  </div>
-  <p>Prefer to set one serializer for the whole app instead? Use <code>config.serializer</code> (see <a href="#configuration">Configuration</a>). It is optional.</p>
+  <h3 id="plain-data">Plain data</h3>
+  <p>Respondo only reshapes two things: ActiveRecord models and relations, and JSON:API documents from jsonapi-serializer. Everything else (a hash, an array, a string, a number, <code>nil</code>) is passed through unchanged, because the gem cannot know its <code>type</code>. ActiveRecord is not required for this. That is what you want for endpoints that are not resources, such as login or a health check.</p>
+  <div class="code"><pre data-lang="ruby">render_ok(data: { token: jwt }, message: "Logged in")
+render_ok(data: [{ id: 1, name: "Item 1" }])   # stays as written, no type / attributes</pre></div>
+  <div class="code"><pre data-lang="json">"data": { "token": "eyJhbGciOi…" }</pre></div>
+  <p>If you want a plain list to come out as <code>type</code> / <code>attributes</code>, run it through a serializer first.</p>
+  <p>Blueprinter, ActiveModelSerializers and <code>as_json</code> output are also plain hashes, so they are passed through as they are:</p>
+  <div class="code"><pre data-lang="ruby">render_ok(data: UserBlueprint.render_as_hash(user))
+render_ok(data: user.as_json(only: %i[id name email]))</pre></div>
 
   <h2 id="configuration">Configuration</h2>
   <p>Run <code>rails generate respondo:install</code> or write the initializer by hand:</p>
@@ -177,7 +214,7 @@ end</pre></div>
     <tr><td><code>include_request_id</code></td><td><code>false</code></td><td>Adds <code>request_id</code> to <code>meta</code></td></tr>
     <tr><td><code>camelize_keys</code></td><td><code>false</code></td><td>snake_case to camelCase in <code>data</code> and <code>meta</code></td></tr>
     <tr><td><code>default_meta</code></td><td><code>{}</code></td><td>Merged into every <code>meta</code></td></tr>
-    <tr><td><code>serializer</code></td><td><code>nil</code></td><td>A callable used to serialize <code>data</code></td></tr>
+    <tr><td><code>serializer</code></td><td><code>nil</code></td><td>A callable used to serialize models and relations (for example <code>MovieSerializer.new(obj).serializable_hash</code>)</td></tr>
     <tr><td><code>strict_serialization</code></td><td><code>false</code></td><td>Raise on raw ActiveRecord objects</td></tr>
     <tr><td><code>max_collection_size</code></td><td><code>nil</code> (no limit)</td><td>Raises <code>CollectionTooLargeError</code>; relations are capped with <code>LIMIT max+1</code></td></tr>
   </table></div>
@@ -187,7 +224,11 @@ end</pre></div>
   <p>Ideal for Flutter and React Native clients. If two keys collapse to the same camelCase name (<code>user_id</code> and <code>userId</code>), both are left untouched rather than one overwriting the other.</p>
   <div class="code"><pre data-lang="json">{
   "success": true,
-  "data": { "firstName": "Alice", "createdAt": "2024-01-01" },
+  "data": {
+    "id": "1",
+    "type": "user",
+    "attributes": { "firstName": "Alice", "createdAt": "2024-01-01" }
+  },
   "meta": { "totalPages": 4, "currentPage": 1 }
 }</pre></div>
 
