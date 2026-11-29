@@ -110,7 +110,7 @@ Open the gem's page and edit the HTML inside `<article class="page active">`. Us
 
 ### Update for a new gem release
 
-1. The version pill in each page's `<h1>` fills itself in with the latest version published on RubyGems. There is nothing to edit on a release. `shell.js` asks a small Cloudflare Worker (the `VERSIONS_URL` line in the "live gem versions" block). RubyGems tells the Worker about each release through a webhook, so a new version shows up within about a minute. If the Worker can't be reached, the pill stays empty and is hidden by `.pill:empty` in `styles.css`, so the site never shows a wrong version. The Worker's code and setup are in the next section.
+1. The version pill in each page's `<h1>` fills itself in with the latest version published on RubyGems. There is nothing to edit on a release. `shell.js` asks a small Cloudflare Worker (the `VERSIONS_URL` line in the "live gem versions" block), which reads the RubyGems API and adds the CORS header that browsers need (RubyGems does not send one). Answers are cached for about 5 minutes, so a new release shows up within minutes. If the Worker can't be reached, the pill stays empty and is hidden by `.pill:empty` in `styles.css`, so the site never shows a wrong version.
 2. Update the changed sections: config options, helpers, response shape.
 3. Check the defaults against the gem's source rather than its README examples.
 
@@ -120,33 +120,7 @@ For a new gem page, give the pill `data-gem-version="<rubygems name>"` and `data
 <span class="pill" data-gem-version="respondo" data-label="JSON" style="background:var(--json)"></span>
 ```
 
-Then add the gem's name to `GEMS` at the top of the Worker (`worker/worker.js`, deployed from Cloudflare dashboard → Workers & Pages → `respondo` → Edit code) and register a RubyGems webhook for it (see below).
-
-### Version Worker (`worker/worker.js`)
-
-How the pieces fit:
-
-- **Webhook:** RubyGems calls `POST /webhook` on the Worker when a gem is pushed. The Worker checks the `Authorization` header (SHA-256 of gem name + version + your API key) and saves the new version in KV.
-- **Browser:** the answer and the time of the last check are kept in localStorage, which all pages and tabs of the site share. Once one page has asked, the others reuse it without calling the Worker for 5 minutes (`CHECK_MS` in `shell.js`). After that, the next page load or visible tab asks again, and the browser sends the `ETag`, so an unchanged answer is a `304` with no body.
-- **Fallback:** every 30 minutes the Worker also asks RubyGems itself, in the background. This covers a missed webhook or a yanked version.
-
-One-time setup:
-
-1. **KV:** Cloudflare dashboard → Storage & Databases → KV → create a namespace. Then Worker → Settings → Bindings → add a KV namespace binding with the variable name `VERSIONS`.
-2. **Secret:** Worker → Settings → Variables and Secrets → add a secret named `RUBYGEMS_API_KEY` with your RubyGems API key (several keys can be separated with commas).
-3. **Deploy** the code from `worker/worker.js`.
-4. **Webhooks:** register one per gem:
-
-```bash
-curl -X POST -H "Authorization: YOUR_RUBYGEMS_API_KEY" \
-  -F "gem_name=respondo" \
-  -F "url=https://respondo.shailendrapatidar00.workers.dev/webhook" \
-  https://rubygems.org/api/v1/web_hooks
-```
-
-Repeat with `respondo-graphql` and `respondo-grpc`. Check them with `GET https://rubygems.org/api/v1/web_hooks` (same header). Without the KV binding the Worker still runs from memory, but the webhook has nothing to write to and updates come only from the 30 minute fallback.
-
-Testing it: push a release, then open `https://respondo.shailendrapatidar00.workers.dev` and look for the new version. If the webhook returns `401` in the Worker logs, the API key in `RUBYGEMS_API_KEY` is not the one the webhook was registered with.
+Then add the gem's name to `GEMS` at the top of the Worker (Cloudflare dashboard → Workers & Pages → `respondo-versions` → Edit code) and deploy it.
 
 ### Add a new page
 
@@ -188,4 +162,4 @@ Locally, use `npx serve .` (it resolves `/respondo` to `respondo.html`). `python
 - Search loads the other pages the first time it is opened, so it needs the site served over HTTP (GitHub Pages, `npx serve` and Live Server are all fine).
 - Fonts (Inter and JetBrains Mono) load from Google Fonts. Without them the site falls back to the system fonts.
 - The header entrance animation plays once per browser session, so moving between pages stays calm.
-- The version pills depend on the Cloudflare Worker named in `VERSIONS_URL` in `shell.js`. If you rename or delete the Worker, update that line and the webhook URLs on RubyGems.
+- The version pills depend on the Cloudflare Worker named in `VERSIONS_URL` in `shell.js`. If you rename or delete the Worker, update that line.

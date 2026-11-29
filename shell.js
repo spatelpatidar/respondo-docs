@@ -643,60 +643,18 @@
      RubyGems (browsers cannot call RubyGems directly: it sends no CORS headers). If the Worker cannot
      be reached the fallback text stays. */
   (function () {
-    var VERSIONS_URL = "https://respondo.shailendrapatidar00.workers.dev";   // <- your Worker URL
+    var VERSIONS_URL = "https://respondo-versions.shailendrapatidar00.workers.dev";   // <- your Worker URL
     var pills = $$("[data-gem-version]");
     if (!pills.length || typeof fetch !== "function") return;
     var VERSION = /^\d+(\.\d+)*([.-][0-9A-Za-z.]+)?$/;
-
-    // The Worker already knows the newest versions (RubyGems tells it through a webhook), so the browser
-    // only needs to ask now and then. The answer and the time of the last check are kept in localStorage,
-    // which all tabs and pages of the site share: once any page has asked, every other page and tab
-    // reuses that answer without calling the Worker, until CHECK_MS has passed. After that the next
-    // page load or visible tab asks again (the browser sends the ETag, so an unchanged answer is a 304
-    // with no body).
-    var CACHE_KEY = "respondo-docs:gem-versions";
-    var CHECK_MS = 5 * 60 * 1000;   // how long one check is reused across pages and tabs
-    var inflight = false;
-
-    function readCache() {
-      try {
-        var c = JSON.parse(localStorage.getItem(CACHE_KEY));
-        if (c && typeof c.t === "number" && c.v && typeof c.v === "object") return c;
-      } catch (e) {}
-      return null;
-    }
-    function writeCache(versions) {
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), v: versions })); } catch (e) {}
-    }
-    function isFresh(c) { return !!c && c.t <= Date.now() && Date.now() - c.t < CHECK_MS; }
-
-    function render(versions) {
-      pills.forEach(function (el) {
-        var v = versions && versions[el.dataset.gemVersion];
-        if (v && VERSION.test(String(v))) el.textContent = (el.dataset.label ? el.dataset.label + " \u00b7 " : "") + "v" + v;
-      });
-    }
-
-    function load() {
-      if (inflight) return;
-      inflight = true;
-      fetch(VERSIONS_URL)
-        .then(function (r) { if (!r.ok) throw new Error("versions " + r.status); return r.json(); })
-        .then(function (versions) { writeCache(versions); render(versions); })
-        .catch(function (err) { if (window.console) console.warn("[respondo-docs] could not load gem versions, showing the fallback text.", err); })
-        .then(function () { inflight = false; });
-    }
-
-    function refreshIfStale() {
-      if (document.hidden) return;                // inactive tab: do nothing
-      if (!isFresh(readCache())) load();          // fresh answer from any page or tab: no call
-    }
-
-    var cached = readCache();
-    if (cached) render(cached.v);   // show the last known versions right away
-    refreshIfStale();
-
-    setInterval(refreshIfStale, CHECK_MS);                           // a tab left open and visible
-    document.addEventListener("visibilitychange", refreshIfStale);   // coming back to a tab
+    fetch(VERSIONS_URL)
+      .then(function (r) { if (!r.ok) throw new Error("versions " + r.status); return r.json(); })
+      .then(function (versions) {
+        pills.forEach(function (el) {
+          var v = versions && versions[el.dataset.gemVersion];
+          if (v && VERSION.test(String(v))) el.textContent = (el.dataset.label ? el.dataset.label + " \u00b7 " : "") + "v" + v;
+        });
+      })
+      .catch(function (err) { if (window.console) console.warn("[respondo-docs] could not load gem versions, showing the fallback text.", err); });
   })();
 })();
